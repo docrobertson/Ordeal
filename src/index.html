@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ordeal</title>
+<meta name="claude:search" content="Ordeal is a top-down arcade dungeon crawler for one to four players, in pixel art with a little depth. Pick one of four tradespeople, break monster dens, find keys and food, and reach the way out while a sarcastic examiner called the Proctor comments. Classic mode drains health like an old coin-op; Mayhem adds free aim, dashes, perks and bosses. Plays with touch, keyboard, joystick or gamepad.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a0f22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:"Ordeal Pixel";src:url(data:font/woff;base64,/*FONT*/)}
+:root{color-scheme:dark;--ink:#f6ead2;--dim:#b9a5b8;--plum:#1a0f22;--slab:#33203f;--slab2:#4a3058;--edge:#0d0612;--red:#d8432f;--gold:#f0b832;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--plum)}
+body{font:15px/1.45 "Ordeal Pixel",ui-monospace,monospace;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none;position:fixed;inset:0;-webkit-font-smoothing:none}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+.ic{width:22px;height:22px;object-fit:none;object-position:center;vertical-align:middle}.ic.med{width:64px;height:64px;object-fit:contain;flex:none}
+
+/* HUD */
+#hud{position:absolute;inset:0 0 auto;padding:calc(6px + var(--st)) calc(8px + var(--sr)) 6px calc(8px + var(--sl));display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none;background:linear-gradient(#1a0f22ee 55%,#1a0f2200)}
+#cards{display:flex;gap:8px;flex-wrap:wrap}
+.card{display:grid;grid-template-columns:auto auto auto;column-gap:8px;align-items:center;background:#1a0f22cc;box-shadow:inset 0 -3px var(--c);padding:3px 10px 6px 4px}
+.card .face{width:44px;height:44px;grid-row:1/3;object-fit:contain}
+.nm{color:var(--c);font-size:12px;line-height:1.1;align-self:end}.hp{grid-column:2;grid-row:2;font-size:30px;line-height:.95;min-width:58px}
+.sc{font-size:12px;line-height:1.1;color:var(--dim);align-self:end}.bag{display:flex;gap:6px;font-size:15px;line-height:1}.bag span{display:flex;align-items:center;gap:1px}.bag .ic{width:24px;height:22px}.ch{color:var(--gold)}
+.low .hp{color:#ff6b52;animation:pulse .7s steps(2) infinite}@keyframes pulse{50%{opacity:.45}}
+#side{text-align:right;display:flex;gap:10px;align-items:flex-start}#side>div{padding-top:4px}#floor{font-size:20px;line-height:1.1}#extra{color:var(--dim);min-height:1.45em;white-space:nowrap}#extra.hot{color:var(--gold)}
+#bPause{pointer-events:auto;width:44px;height:44px;background:#1a0f22cc;display:grid;place-content:center;grid-auto-flow:column;gap:5px}#bPause i{width:5px;height:18px;background:var(--ink)}
+#boss{position:absolute;left:50%;translate:-50% 0;top:calc(74px + var(--st));width:min(420px,74vw);text-align:center;pointer-events:none;text-shadow:2px 2px var(--edge)}#boss div{height:12px;background:var(--edge);padding:3px;margin-top:3px}#bossbar{display:block;height:6px;background:var(--red)}
+
+/* the Proctor */
+#say{position:absolute;left:50%;bottom:calc(14px + var(--sb));translate:-50% 20px;width:min(620px,calc(100vw - 24px));display:flex;align-items:flex-end;opacity:0;transition:opacity .15s,translate .15s;pointer-events:none;z-index:5}
+#say.on{opacity:1;translate:-50% 0}
+#procF{width:96px;height:96px;flex:none;margin-right:-6px;z-index:1}
+#say p{background:#f4e8d0;color:#2a1633;padding:9px 14px 10px 16px;box-shadow:4px 4px 0 #0d061299;font-size:15px;line-height:1.35;margin-bottom:8px;min-height:44px}#sayB{opacity:0}
+.touch #say,body[data-screen=play].touch #say{bottom:auto;top:calc(78px + var(--st));translate:-50% -14px}.touch #say.on{translate:-50% 0}.touch #procF{width:64px;height:64px}
+#banner{position:absolute;left:0;right:0;top:36%;text-align:center;display:grid;gap:6px;opacity:0;transition:opacity .35s;pointer-events:none;text-shadow:3px 3px var(--edge);padding:16px;background:linear-gradient(90deg,#1a0f2200,#1a0f22c0 25% 75%,#1a0f2200)}#banner.on{opacity:1}#banner b{font-size:40px;line-height:1;font-weight:400}#banner span{font-size:20px;color:var(--gold)}#banner small{font-size:15px}
+#toast{position:absolute;left:50%;top:26%;translate:-50% 0;background:var(--gold);color:#2a1633;padding:6px 14px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;z-index:6}#toast.on{opacity:1}
+
+/* touch controls */
+#pads{display:none}.touch[data-screen=play] #pads{display:block}
+.stick{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:#f6ead214;box-shadow:inset 0 0 0 3px #f6ead233;pointer-events:none;display:grid;place-items:center}
+.stick i{width:56px;height:56px;border-radius:50%;background:#f6ead255;box-shadow:inset 0 -5px #0003;display:grid;place-items:center;font-style:normal;font-size:12px}.stick.on i{background:#f6ead299;color:#2a1633}
+#stickL{left:calc(88px + var(--sl));top:calc(100% - 96px - var(--sb))}#stickR{left:calc(100% - 88px - var(--sr));top:calc(100% - 96px - var(--sb))}
+#stickR i{background:#d8432faa}#stickR.on i{background:#ff6a4d;color:#fff}
+.tb{position:absolute;width:62px;height:62px;border-radius:50%;background:#33203fcc;box-shadow:inset 0 0 0 3px #f6ead244;display:grid;place-items:center;font-size:12px;right:calc(14px + var(--sr));bottom:calc(172px + var(--sb));touch-action:none}
+.tb .ic{width:40px;height:40px;object-fit:contain}.tb em{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:15px;background:var(--plum);padding:0 4px}.tb.off{opacity:.45}
+#bDash{right:calc(88px + var(--sr));bottom:calc(172px + var(--sb));display:none}.mayhem #bDash{display:grid}
+
+/* screens */
+.screen{position:absolute;inset:0;padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl));display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;overflow:auto;background:#1a0f22d0;touch-action:pan-y}
+#s-title{justify-content:flex-end;background:linear-gradient(#1a0f2200 34%,#1a0f22f0 66%);pointer-events:none}#s-title>*{pointer-events:auto}
+h2{font-size:30px;line-height:1.1;font-weight:400;text-align:center}h3{font-size:20px;font-weight:400;color:var(--gold);margin-bottom:6px}
+.sub{color:var(--dim);text-align:center;max-width:56ch;text-wrap:balance}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:12px}
+.mode{padding:14px 16px 16px;text-align:left;background:var(--red);box-shadow:inset 0 -6px #0003,0 4px var(--edge)}.mode b{display:block;font-size:30px;line-height:1.15;font-weight:400}.mode span{display:block}.mode+.mode{background:#6b3fa0}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.btn{min-height:44px;padding:8px 18px;background:var(--slab2);box-shadow:inset 0 -4px #0004,0 3px var(--edge)}.btn.hot{background:var(--red);font-size:20px;padding:12px 24px}
+.foc{outline:3px solid var(--gold);outline-offset:3px}@media(hover:hover){button:hover{filter:brightness(1.14)}}button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#heroes{display:grid;grid-template-columns:repeat(4,minmax(0,220px));gap:12px;width:100%;justify-content:center}
+.hero{display:grid;justify-items:center;align-content:start;gap:4px;padding:12px 10px 12px;background:var(--slab);text-align:center;position:relative;box-shadow:inset 0 -5px #0004}.hero b{font-size:20px;font-weight:400;color:var(--c);line-height:1.1}.hero .bl{font-size:13px;line-height:1.3;min-height:2.6em;color:var(--dim)}
+.hero.on{background:var(--slab2);box-shadow:inset 0 0 0 4px var(--c)}.hero.rdy{background:#5d3d70}.big{width:128px;height:128px;margin:-6px 0 0}.bars{display:grid;grid-template-columns:auto auto;gap:3px 8px;font-size:12px;line-height:1;align-items:center;justify-content:center}.bars i{font-style:normal;text-align:right;color:var(--dim)}.bars u{display:flex;gap:2px}.bars s{width:10px;height:8px;background:var(--c)}.bars s.o{background:#0005}.tok{position:absolute;top:6px;left:8px;color:var(--gold)}
+.panel{width:min(760px,100%);background:var(--slab);padding:18px;box-shadow:0 5px var(--edge)}.list{overflow:auto;max-height:66vh;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#howlist{display:grid;gap:20px}#howlist ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 16px}#howlist li{display:flex;gap:8px;align-items:center}#howlist li b{font-weight:400;color:var(--ink)}#howlist li span{display:block;color:var(--dim);font-size:13px;line-height:1.35}.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px}.keys b{font-weight:400}.keys span{color:var(--dim);font-size:13px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 0;border-bottom:2px solid #0003}.set small{display:block;font-size:13px;color:var(--dim);line-height:1.3}.step{display:flex;align-items:center;flex:none}.step b{width:48px;text-align:center;font-weight:400}.step button,.tog{width:44px;height:44px;background:var(--slab2);font-size:20px}.tog{width:72px;font-size:15px;flex:none}.tog.yes{background:#2f8f62}
+#scorelist{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.row{display:grid;grid-template-columns:18px 1fr auto auto;gap:10px;align-items:center;padding:4px 0}.row i{font-style:normal;color:var(--dim)}.row b{font-weight:400;color:var(--gold)}.row .ic{width:28px;height:28px;object-fit:contain}#scorelist p{color:var(--dim)}
+#perklist{display:grid;grid-template-columns:repeat(3,minmax(0,230px));gap:12px;justify-content:center;width:100%}.perk{background:#f4e8d0;color:#2a1633;padding:14px 12px;display:grid;justify-items:center;gap:6px;text-align:center;align-content:start;box-shadow:0 5px var(--edge)}.perk b{font-size:20px;line-height:1.1;font-weight:400;color:#8a1f2c}.perk em{font-style:normal;font-size:13px;color:#6d5574}.perk .med{background:#d9c8b4;padding:4px;width:72px;height:72px}
+.card2{background:#f4e8d0;color:#2a1633;width:min(460px,100%);padding:20px;box-shadow:0 6px var(--edge);display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}#grade{font-size:80px;line-height:1;color:#c22f2a;grid-row:1/3;rotate:-6deg}.card2 h2{text-align:left;font-size:20px}#report{grid-column:1/-1;margin-top:10px}#report div{display:flex;justify-content:space-between;border-top:2px solid #2a163322;padding:6px 0}#report b{font-weight:400}#newbest{grid-column:1/-1;color:#c22f2a}
+#boot{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;background:var(--plum);z-index:9}
+@media(max-width:700px),(max-height:480px){body:not([data-screen=play]) #say{bottom:auto;top:calc(8px + var(--st))}.hero .bl{display:none}}
+@media(max-width:700px){h2{font-size:20px}#heroes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hero{padding:8px 6px}.big{width:96px;height:96px}.hero b{font-size:15px}#perklist{grid-template-columns:1fr}.perk{grid-template-columns:auto 1fr;justify-items:start;text-align:left;gap:2px 12px;padding:10px}.perk canvas{grid-row:1/4}.screen{gap:10px}.keys{grid-template-columns:1fr;gap:2px}.keys span{margin-bottom:8px}.card .face{width:36px;height:36px}#floor{font-size:15px}#extra{font-size:12px}#banner b{font-size:30px}}
+@media(max-width:480px){.modes{grid-template-columns:1fr;width:100%}.mode{padding:10px 14px 13px}.mode b{font-size:20px}}
+@media(max-height:480px){.screen{gap:8px;padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}#heroes{grid-template-columns:repeat(4,minmax(0,170px));gap:8px}.hero{padding:4px}.hero .bl{display:none}.big{width:80px;height:80px}h2{font-size:20px}.mode{padding:8px 14px 11px}.mode b{font-size:20px}.list{max-height:58vh}#perklist{grid-template-columns:repeat(3,minmax(0,1fr))}.perk{padding:8px;grid-template-columns:1fr;justify-items:center;text-align:center}.perk canvas{grid-row:auto}.perk .med{width:52px;height:52px}#grade{font-size:50px}.tb{bottom:calc(158px + var(--sb))!important}.touch #say{top:calc(6px + var(--st));width:min(420px,46vw)}#s-title .sub{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-screen="boot">
+<canvas id="c" aria-label="Ordeal playfield"></canvas>
+<div id="hud" hidden><div id="cards"></div><div id="side"><div><div id="floor"></div><div id="extra"></div></div><button id="bPause" aria-label="Pause"><i></i><i></i></button></div></div>
+<div id="boss" hidden><span></span><div><i id="bossbar"></i></div></div>
+<div id="pads"><div class="stick" id="stickL"><i></i></div><div class="stick" id="stickR"><i>Throw</i></div><button class="tb" id="bDash" aria-label="Dash">Dash</button><button class="tb" id="bJar" aria-label="Storm jar"><canvas class="ic" data-i="jar:0"></canvas><em>0</em></button></div>
+<div id="banner"></div><div id="toast" role="status"></div>
+<div class="screen" id="s-title" hidden>
+  <p class="sub">Four trades. One dungeon. A host who is rather enjoying this.</p>
+  <div class="modes"><button class="mode" id="mClassic" data-nav data-first><b>Classic</b><span>The old rules. Your health is always draining.</span></button><button class="mode" id="mMayhem" data-nav><b>Mayhem</b><span>House rules. Dashes, perks, bosses, bad ideas.</span></button></div>
+  <div class="links"><button class="btn" id="mHow" data-nav>How to play</button><button class="btn" id="mScores" data-nav>Scores</button><button class="btn" id="mSet" data-nav>Settings</button></div>
+</div>
+<div class="screen" id="s-select" hidden><h2 id="selmode"></h2><p class="sub" id="selnote"></p><div id="heroes"></div><div class="links"><button class="btn" data-back>Back</button><button class="btn hot" id="go"></button></div><p class="sub" id="join"></p></div>
+<div class="screen" id="s-how" hidden><h2>How to play</h2><div class="panel list scroll" id="howlist"></div><button class="btn" data-nav data-first data-back>Back</button></div>
+<div class="screen" id="s-settings" hidden><h2>Settings</h2><div class="panel list scroll" id="setlist"></div><button class="btn" data-nav data-back>Done</button></div>
+<div class="screen" id="s-scores" hidden><h2>Least bad attempts</h2><div class="panel list scroll" id="scorelist"></div><button class="btn" data-nav data-first data-back>Back</button></div>
+<div class="screen" id="s-pause" hidden><h2>Paused</h2><button class="btn hot" id="pResume" data-nav data-first>Carry on</button><button class="btn" id="pSet" data-nav>Settings</button><button class="btn" id="pQuit" data-nav>Give up</button></div>
+<div class="screen" id="s-perks" hidden><h2 id="perkwho">Choose one</h2><div id="perklist"></div></div>
+<div class="screen" id="s-over" hidden><div class="card2"><div id="grade"></div><h2>Final report</h2><p id="remark"></p><div id="report"></div><p id="newbest">A new best score.</p></div><div class="links"><button class="btn hot" id="beg" data-nav>Beg for mercy (half score)</button><button class="btn hot" id="again" data-nav>Try again</button><button class="btn" id="home" data-nav>Main menu</button></div></div>
+<div id="say" aria-live="polite"><canvas id="procF" width="64" height="64"></canvas><p><span id="sayA"></span><span id="sayB"></span></p></div>
+<div id="boot">Sharpening the pencils…</div>
+<script>
+'use strict';
+{
+/*SCRIPT*/
+}
+</script>
+</body>
+</html>
